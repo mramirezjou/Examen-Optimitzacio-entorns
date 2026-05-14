@@ -66,14 +66,31 @@ public class ServeiReserves {
      * TODO RA4: aquest mètode concatena Strings dins d'un bucle.
      * Cal optimitzar-lo sense canviar el resultat retornat.
      */
+    /**
+     * Genera un informe detallat amb l'estat de tots els recursos.
+     * Utilitza StringBuilder per optimitzar la gestió de memòria en el bucle.
+     *
+     * @return Una cadena de text amb el nom, tipus i disponibilitat de cada recurs.
+     */
     public String generarInformeRecursos() {
-        String informe = "";
+        // Escollim StringBuilder en lloc de String per evitar la creació massiva
+        // d'objectes a la memòria (String immutabilitat) durant les iteracions.
+        StringBuilder informe = new StringBuilder();
 
         for (Reservable recurs : recursos) {
-            informe = informe + recurs.getNom() + " - " + recurs.getTipus() + " - "
-                    + (recurs.estaDisponible() ? "Disponible" : "Reservat") + System.lineSeparator();
+            // Determinem l'estat de disponibilitat de manera clara
+            String estat = recurs.estaDisponible() ? "Disponible" : "Reservat";
+
+            // Afegim les dades del recurs a l'informe en una sola línia per eficiència
+            informe.append(recurs.getNom())
+                    .append(" - ")
+                    .append(recurs.getTipus())
+                    .append(" - ")
+                    .append(estat)
+                    .append(System.lineSeparator());
         }
 
-        return informe;
+        // Convertim el constructor de text al String final
+        return informe.toString();
     }
 }
