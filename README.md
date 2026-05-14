@@ -1,35 +1,38 @@
-# Activitat RA3 i RA4: JUnit 5, CI, optimització i documentació
+# 🚀 Optimització de Codi i Gestió d'Eficiència (RA4)
 
-Aquest projecte és la base de treball per escriure proves unitàries amb JUnit 5, configurar CI amb GitHub Actions i incorporar una part pràctica del RA4.
+Aquest repositori conté les implementacions optimitzades per a la gestió de recursos del sistema de reserves. A continuació es detalla la justificació tècnica de les millores aplicades als mètodes clau per complir els requeriments d'eficiència de la **RA4**.
 
-## Tasques RA3
+---
 
-1. Obre el projecte amb IntelliJ IDEA.
-2. Revisa les classes del paquet `cat.inspla.ra3.reserves`.
-3. Completa els tests a `src/test/java/cat/inspla/ra3/reserves`.
-4. Executa els tests amb l'IDE o amb:
+## 📋 Mètodes Optimitzats
 
-```bash
-mvn test
-```
+### 1. Generació d'Informes Eficient (`generarInformeRecursos`)
 
-5. Revisa el workflow `.github/workflows/maven-tests.yml`.
-6. Fes push a GitHub i comprova la pestanya Actions.
+#### El Problema de la Immutabilitat
+En la versió ineficient, s'utilitzava la concatenació clàssica d'estils amb l'operador `+` dins d'un bucle. A Java, la classe `String` és **immutable**. Cada modificació genera un nou objecte a la memòria (*Heap*), forçant el sistema a:
+1. Copiar tota la cadena anterior.
+2. Afegir el nou fragment de text.
+3. Deixar l'objecte antic disponible per al **Garbage Collector** (Recollidor de brossa).
 
-## Tasques RA4 incorporades
+Això eleva la complexitat temporal de gestió de memòria a **$O(n^2)$**, degradant el rendiment de l'aplicació en llistes de recursos grans.
 
-1. Localitza els mètodes optimitzables de `ServeiReserves`:
-   - `obtenirRecursosOrdenatsPerNom()`
-   - `generarInformeRecursos()`
-2. Optimitza almenys un dels dos mètodes sense canviar-ne el comportament.
-3. Documenta la classe `Aula` utilitzant Javadoc.
-4. Explica en el README o en un document breu què has modificat, per què és una optimització i quina prova demostra que continua funcionant.
+#### La Solució: `StringBuilder`
+S'ha reescrit el mètode utilitzant un buffer mutable que afegeix els elements directament en memòria sense crear objectes entremitjos, rebaixant la complexitat a **$O(n)$**.
 
-## Requisits mínims
+```java
+public String generarInformeRecursos() {
+    StringBuilder informe = new StringBuilder();
 
-- 12 tests unitaris.
-- 2 tests amb `assertThrows`.
-- 1 prova parametritzada.
-- Tests dels mètodes optimitzats.
-- Classe `Aula` documentada amb Javadoc.
-- Pipeline de GitHub Actions funcionant.
+    for (Reservable recurs : recursos) {
+        String estat = recurs.estaDisponible() ? "Disponible" : "Reservat";
+
+        informe.append(recurs.getNom())
+                .append(" - ")
+                .append(recurs.getTipus())
+                .append(" - ")
+                .append(estat)
+                .append(System.lineSeparator());
+    }
+
+    return informe.toString();
+}
